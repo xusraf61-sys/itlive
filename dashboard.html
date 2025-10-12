@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — ITLive</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .active-menu { background-color: rgba(255,255,255,0.2); }
+  </style>
+</head>
+<body class="bg-gray-100 flex min-h-screen">
+
+  <!-- Sidebar -->
+  <aside class="w-64 bg-gradient-to-b from-sky-600 to-sky-500 text-white flex flex-col shadow-xl">
+    <div class="p-6 text-2xl font-bold border-b border-sky-400 text-center">
+      ITLive Admin
+    </div>
+
+    <nav class="flex-1 p-4 space-y-2">
+      <a href="#" id="homeTab" class="block py-2.5 px-4 rounded-lg hover:bg-white/20 transition active-menu">
+        🏠 Bosh sahifa
+      </a>
+      <a href="#" id="teachersTab" class="block py-2.5 px-4 rounded-lg hover:bg-white/20 transition">
+        👨‍🏫 O‘qituvchilar
+      </a>
+      <a href="#" id="coursesTab" class="block py-2.5 px-4 rounded-lg hover:bg-white/20 transition">
+        📚 Kurslar
+      </a>
+    </nav>
+
+    <div class="p-4 border-t border-sky-400 text-center">
+      <button id="logoutBtn" class="bg-white text-sky-600 px-4 py-2 rounded-lg font-semibold hover:bg-sky-100 transition">
+        Chiqish
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-8">
+    <div id="pageTitle" class="text-3xl font-bold text-slate-800 mb-6">Bosh sahifa</div>
+
+    <!-- Bosh sahifa -->
+    <div id="homePage" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div id="teachersCard" class="p-6 bg-white rounded-2xl shadow-md hover:shadow-lg transition cursor-pointer">
+        <h2 class="text-xl font-semibold mb-2 text-sky-600">👨‍🏫 O‘qituvchilar</h2>
+        <p class="text-slate-600">Barcha o‘qituvchilar ro‘yxatini boshqarish.</p>
+      </div>
+
+      <div id="coursesCard" class="p-6 bg-white rounded-2xl shadow-md hover:shadow-lg transition cursor-pointer">
+        <h2 class="text-xl font-semibold mb-2 text-sky-600">📚 Kurslar</h2>
+        <p class="text-slate-600">Yangi kurslar qo‘shish va tahrirlash.</p>
+      </div>
+
+      <div class="p-6 bg-white rounded-2xl shadow-md hover:shadow-lg transition">
+        <h2 class="text-xl font-semibold mb-2 text-sky-600">📈 Statistikalar</h2>
+        <p class="text-slate-600">Talabalar faolligi va o‘quv jarayonini ko‘rish.</p>
+      </div>
+    </div>
+
+  <!-- O‘qituvchilar -->
+<div id="teachersPage" class="hidden">
+  <h2 class="text-2xl font-bold text-sky-700 mb-6 text-center">👨‍🏫 O‘qituvchilar ro‘yxati</h2>
+
+  <div id="teachersContainer"
+       class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
+  </div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000/api/teachers";
+
+    const container = document.getElementById("teachersContainer");
+
+    fetch(API_URL)
+      .then(res => res.json())
+      .then(data => {
+        const teachers = data.data;
+
+        if (!teachers || teachers.length === 0) {
+          container.innerHTML = `
+            <p class="text-center text-gray-500 text-lg col-span-full">
+              Hozircha o‘qituvchilar mavjud emas.
+            </p>`;
+          return;
+        }
+
+        teachers.forEach(teacher => {
+          // 🔹 Internetdan random professional o‘qituvchi rasmi
+          const randomPhoto = `img/pbf_722f654b-b405-43f0-8162-f9370e4f1f27/?img=${Math.floor(Math.random() * 70) + 1}`;
+
+          const card = document.createElement("div");
+          card.className = `
+            bg-white rounded-2xl shadow-lg hover:shadow-2xl hover:-translate-y-1 
+            transition-all duration-300 overflow-hidden text-center p-6
+          `;
+
+          card.innerHTML = `
+            <div class="flex flex-col items-center">
+              <img src="${randomPhoto}" alt="${teacher.name}" 
+                   class="w-28 h-28 rounded-full border-4 border-sky-400 object-cover shadow-md mb-4">
+              <h3 class="text-lg font-semibold text-gray-800">${teacher.name} ${teacher.surname}</h3>
+              <p class="text-gray-500 text-sm mb-3">${teacher.email || "Email mavjud emas"}</p>
+
+              ${
+                teacher.facebook
+                  ? `<a href="https://facebook.com/${teacher.facebook}" target="_blank"
+                       class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-sky-500 text-white text-sm font-medium hover:bg-sky-600 transition">
+                       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-4 h-4 fill-current">
+                         <path d="M504 256C504 119 393 8 256 8S8 119 8 256c0 123.8 90.6 226.5 
+                         209 245V327h-63v-71h63v-54c0-62.1 37-96 93.7-96 27.1 0 55.5 
+                         4.8 55.5 4.8v61h-31.3c-30.9 0-40.4 19.2-40.4 38.9v46.3h68.8l-11 
+                         71H291v174c118.4-18.5 209-121.2 209-245z"/>
+                       </svg>
+                       Facebook
+                     </a>`
+                  : ""
+              }
+            </div>
+          `;
+
+          container.appendChild(card);
+        });
+      })
+      .catch(err => {
+        container.innerHTML = `
+          <p class="text-center text-red-500 text-lg col-span-full">
+            Xatolik yuz berdi: ${err.message}
+          </p>`;
+      });
+  </script>
+</div>
+
+    <!-- Kurslar -->
+    <div id="coursesPage" class="hidden">
+
+
+  <div class="group grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 w-full max-w-6xl mx-auto">
+    <p class="text-gray-500 text-center col-span-full">Yuklanmoqda...</p>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const coursesContainer = document.querySelector(".group");
+
+      try {
+        const response = await fetch("http://127.0.0.1:8000/api/courses");
+        const result = await response.json();
+        const courses = result.data;
+
+        coursesContainer.innerHTML = "";
+
+        if (!courses || courses.length === 0) {
+          coursesContainer.innerHTML =
+            `<p class="text-center text-gray-600 col-span-full text-lg">Hozircha kurslar mavjud emas.</p>`;
+          return;
+        }
+
+        courses.forEach((course, index) => {
+          // 🔹 Internetdan professional o‘qituvchi rasmi olish
+          const teacherImages = [
+            "https://i.pravatar.cc/150?img=3",
+            "https://i.pravatar.cc/150?img=5",
+            "https://i.pravatar.cc/150?img=7",
+            "https://i.pravatar.cc/150?img=9",
+            "https://i.pravatar.cc/150?img=11",
+            "https://i.pravatar.cc/150?img=13",
+            "https://i.pravatar.cc/150?img=15",
+            "https://i.pravatar.cc/150?img=17",
+            "https://i.pravatar.cc/150?img=19",
+            "https://i.pravatar.cc/150?img=21"
+          ];
+          const teacherImage = course.teacher?.image || teacherImages[index % teacherImages.length];
+
+          const courseImage = course.course_image ||
+            "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80";
+
+          const card = document.createElement("a");
+          card.className =
+            "course-card block bg-white rounded-2xl shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition duration-300 overflow-hidden";
+          card.href = "#";
+
+          card.innerHTML = `
+            <div class="relative w-full h-60 overflow-hidden rounded-t-2xl">
+              <img loading="lazy" src="${courseImage}" alt="${course.name}" 
+                class="w-full h-full object-cover">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-transparent"></div>
+              <span class="absolute bottom-3 left-3 bg-sky-500 text-white text-sm font-medium px-4 py-1.5 rounded-full shadow-md">
+                ${course.category?.name ?? "Kategoriya yo‘q"}
+              </span>
+            </div>
+
+            <div class="p-5">
+              <div class="flex items-center gap-3 mb-4">
+                <img src="${teacherImage}" 
+                  alt="O‘qituvchi rasmi" 
+                  class="w-12 h-12 rounded-full border-2 border-sky-400 object-cover">
+                <h2 class="font-semibold text-gray-800 text-base leading-tight">
+                  ${course.teacher?.name ?? "Noma’lum"} ${course.teacher?.surname ?? ""}
+                </h2>
+              </div>
+
+              <h3 class="text-xl font-bold text-gray-900 mb-2 line-clamp-1">${course.name}</h3>
+
+              <p class="text-gray-600 text-sm mb-4 line-clamp-2">
+                ${course.description ? course.description.substring(0, 80) + "..." : "Kurs haqida ma'lumot yo‘q"}
+              </p>
+
+              <div class="text-gray-800 font-semibold flex justify-between items-center">
+                <span>Narxi:</span>
+                <span class="text-lg text-sky-600">${course.price ?? 0} so‘m</span>
+              </div>
+            </div>
+          `;
+
+          coursesContainer.appendChild(card);
+        });
+      } catch (error) {
+        console.error("Kurslarni yuklashda xatolik:", error);
+        coursesContainer.innerHTML =
+          `<p class="text-center text-red-500 font-semibold col-span-full">
+            Kurslarni yuklashda xatolik yuz berdi.
+          </p>`;
+      }
+    });
+  </script>
+
+  </main>
+
+  <script>
+    // Token tekshirish
+    const token = localStorage.getItem("token");
+    if (!token) window.location.href = "login.html";
+
+    const pages = {
+      home: document.getElementById("homePage"),
+      teachers: document.getElementById("teachersPage"),
+      courses: document.getElementById("coursesPage")
+    };
+
+    const tabs = {
+      home: document.getElementById("homeTab"),
+      teachers: document.getElementById("teachersTab"),
+      courses: document.getElementById("coursesTab")
+    };
+
+    const title = document.getElementById("pageTitle");
+
+    function showPage(pageName, titleText) {
+      Object.values(pages).forEach(p => p.classList.add("hidden"));
+      Object.values(tabs).forEach(t => t.classList.remove("active-menu"));
+      pages[pageName].classList.remove("hidden");
+      tabs[pageName].classList.add("active-menu");
+      title.textContent = titleText;
+    }
+
+    // Sahifa o‘zgartirish tugmalari
+    tabs.home.addEventListener("click", () => showPage("home", "Bosh sahifa"));
+    tabs.teachers.addEventListener("click", () => showPage("teachers", "O‘qituvchilar"));
+    tabs.courses.addEventListener("click", () => showPage("courses", "Kurslar"));
+
+    // Bosh sahifadagi kartalardan o'tishlar
+    document.getElementById("teachersCard").addEventListener("click", () => showPage("teachers", "O‘qituvchilar"));
+    document.getElementById("coursesCard").addEventListener("click", () => showPage("courses", "Kurslar"));
+
+    // Logout
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("token");
+      window.location.href = "login.html";
+    });
+  </script>
+</body>
+</html>

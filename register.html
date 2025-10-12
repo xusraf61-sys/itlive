@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ro‘yxatdan o‘tish — ITLive</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="antialiased bg-slate-50 min-h-screen flex items-center justify-center">
+
+  <div class="w-full max-w-md bg-white p-8 rounded-2xl shadow-lg">
+    <h1 class="text-3xl font-bold text-center text-slate-800 mb-6">Ro‘yxatdan o‘tish</h1>
+
+    <form id="registerForm" class="space-y-5">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Ism</label>
+        <input id="name" type="text" placeholder="Ismingiz" required
+          class="w-full px-4 py-3 rounded-lg bg-slate-100 outline-none focus:ring-2 focus:ring-sky-500">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+        <input id="email" type="email" placeholder="example@mail.com" required
+          class="w-full px-4 py-3 rounded-lg bg-slate-100 outline-none focus:ring-2 focus:ring-sky-500">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Parol</label>
+        <input id="password" type="password" placeholder="Parol" required
+          class="w-full px-4 py-3 rounded-lg bg-slate-100 outline-none focus:ring-2 focus:ring-sky-500">
+      </div>
+
+      <button type="submit"
+        class="w-full py-3 rounded-lg bg-gradient-to-r from-sky-500 to-sky-400 text-white font-semibold hover:brightness-110 transition">
+        Ro‘yxatdan o‘tish
+      </button>
+    </form>
+
+    <p id="message" class="mt-4 text-center text-sm"></p>
+
+    <p class="mt-6 text-center text-slate-600">
+      Hisobingiz bormi?
+      <a href="login.html" class="text-sky-500 font-semibold hover:underline">Kirish</a>
+    </p>
+  </div>
+
+  <script>
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const msg = document.getElementById("message");
+
+      msg.textContent = "Yuborilmoqda...";
+      msg.className = "text-center text-sky-500";
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/api/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, password })
+        });
+
+        const data = await res.json();
+        console.log(data);
+
+        if (res.ok) {
+          msg.textContent = "Muvaffaqiyatli ro‘yxatdan o‘tildi!";
+          msg.className = "text-center text-green-600";
+          setTimeout(() => (window.location.href = "login.html"), 1000);
+        } else {
+          msg.textContent = data.message || "Xatolik yuz berdi.";
+          msg.className = "text-center text-red-500";
+        }
+      } catch (err) {
+        msg.textContent = "Serverga ulanib bo‘lmadi.";
+        msg.className = "text-center text-red-500";
+      }
+    });
+  </script>
+</body>
+</html>
