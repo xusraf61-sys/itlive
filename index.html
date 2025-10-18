@@ -293,29 +293,34 @@
   <div id="teachersContainer"
        class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 max-w-6xl mx-auto">
   </div>
-
- <script>
+<script>
   const API_URL = "http://127.0.0.1:8000/api/teachers";
-  const IMAGE_BASE = "./img/"; // Rasmlar shu papkada joylashgan bo‘lishi kerak (html bilan bir qatorda)
+  const IMAGE_BASE = "http://127.0.0.1:8000/storage/"; // Laravel storage papkasi uchun baza yo‘li
 
   const container = document.getElementById("teachersContainer");
 
   fetch(API_URL)
     .then(res => res.json())
     .then(data => {
-      const teachers = data.data;
+      const teachers = data.data || data; // API structure moslashuv
+
+      container.innerHTML = "";
 
       teachers.forEach(teacher => {
-        // 🔹 Ism bo‘yicha rasmni tanlash
-        let imageFile = "default.png"; // agar topilmasa
-        if (teacher.name.toLowerCase() === "abdulla") {
-          imageFile = "pbf_722f654b-b405-43f0-8162-f9370e4f1f27.png";
-        } else if (teacher.name.toLowerCase() === "oybek") {
-          imageFile = "pbf_a8713612-9003-4d5d-a86b-70b75b40d7c0.png";
+        // 🔹 Rasm manbaini aniqlash
+        let imageSrc = "";
+
+        if (teacher.image) {
+          // Agar rasm https bilan boshlansa — to‘g‘ridan to‘g‘ri foydalanamiz
+          imageSrc = teacher.image.startsWith("http")
+            ? teacher.image
+            : IMAGE_BASE + teacher.image;
+        } else {
+          // Agar rasm yo‘q bo‘lsa fallback
+          imageSrc = "https://cdn-icons-png.flaticon.com/512/3135/3135715.png";
         }
 
-        const imageSrc = IMAGE_BASE + imageFile;
-
+        // 🔹 Kartochka yaratish
         const card = document.createElement("div");
         card.className =
           "bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl hover:-translate-y-1 transition-all duration-300";

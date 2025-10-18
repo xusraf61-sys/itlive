@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - IT Live student</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .active { background-color: #2563eb; color: white; }
+  </style>
+</head>
+<body class="bg-gray-100">
+
+  <div class="flex h-screen">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white shadow-lg flex flex-col">
+      <div class="p-6 border-b">
+        <h1 class="text-2xl font-bold text-blue-600">IT Live student</h1>
+      </div>
+      <nav class="flex-1 p-4 space-y-2">
+        <button class="menu-btn w-full text-left px-4 py-2 rounded-lg hover:bg-blue-100 active" data-target="home">🏠 Bosh sahifa</button>
+        <button class="menu-btn w-full text-left px-4 py-2 rounded-lg hover:bg-blue-100" data-target="mycourses">🎓 Mening kurslarim</button>
+      </nav>
+      <div class="p-4 border-t">
+        <button id="logout" class="w-full bg-red-500 text-white py-2 rounded-lg hover:bg-red-600">Chiqish</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-8 overflow-y-auto">
+      <!-- Home -->
+      <section id="home" class="page">
+        <h2 class="text-3xl font-bold mb-4 text-gray-700">Bosh sahifa</h2>
+        <p class="text-gray-600">xush kelipsiz</p>
+      </section>
+
+      <!-- My Courses -->
+      <section id="mycourses" class="page hidden">
+        <h2 class="text-3xl font-bold mb-6 text-gray-700">🎓 Mening kurslarim</h2>
+        <div id="courseList" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // === Foydalanuvchi tekshiruvi ===
+  
+
+    // === Logout ===
+    document.getElementById('logout').addEventListener('click', () => {
+      localStorage.removeItem('user');
+      window.location.href = 'login.html';
+    });
+
+    // === Navigatsiya ===
+    const buttons = document.querySelectorAll('.menu-btn');
+    const pages = document.querySelectorAll('.page');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.target;
+        pages.forEach(p => p.classList.add('hidden'));
+        document.getElementById(target).classList.remove('hidden');
+      });
+    });
+
+    // === Demo ma'lumotlar (API o‘rniga) ===
+    const allCourses = [
+      { id: 1, name: "Laravel Asoslari", desc: "PHP backendni o‘rganamiz.", price: "150 000 so‘m", teacher_id: 2 },
+      { id: 2, name: "React Dasturlash", desc: "Frontend uchun zamonaviy framework.", price: "200 000 so‘m", teacher_id: 1 },
+      { id: 3, name: "Flutter Mobile", desc: "Kross-platforma mobil dasturlash.", price: "250 000 so‘m", teacher_id: 3 }
+    ];
+
+    // === Misol uchun: user_id = 1 foydalanuvchining kurslari ===
+    const myCourses = allCourses.filter(c => c.teacher_id === user.id);
+
+    const list = document.getElementById('courseList');
+    if (myCourses.length === 0) {
+      list.innerHTML = `<p class="text-gray-500">Sizda hali kurslar mavjud emas.</p>`;
+    } else {
+      myCourses.forEach(c => {
+        const card = document.createElement('div');
+        card.className = "bg-white shadow-md rounded-xl p-5";
+        card.innerHTML = `
+          <h3 class="font-bold text-lg text-gray-800">${c.name}</h3>
+          <p class="text-gray-500 mb-2">${c.desc}</p>
+          <p class="font-semibold text-gray-700">Narx: ${c.price}</p>
+        `;
+        list.appendChild(card);
+      });
+    }
+        const user = JSON.parse(localStorage.getItem("user"));
+    const role = localStorage.getItem("role");
+
+    if (role !== "student") {
+      window.location.href = "login.html";
+    }
+
+    document.getElementById("studentName").textContent = user.name;
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "login.html";
+    }
+
+  </script>
+</body>
+</html>
